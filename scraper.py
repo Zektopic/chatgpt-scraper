@@ -31,8 +31,24 @@ def _chrome_options():
     return options
 
 
+def _get_chrome_major_version():
+    """Detect installed Chrome major version."""
+    import subprocess
+    for binary in ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]:
+        try:
+            out = subprocess.check_output([binary, "--version"], stderr=subprocess.DEVNULL).decode()
+            # e.g. "Google Chrome 142.0.7444.162"
+            version_str = out.strip().split()[-1]
+            return int(version_str.split(".")[0])
+        except Exception:
+            continue
+    return None
+
+
 def _create_driver():
-    return uc.Chrome(options=_chrome_options(), version_main=None)
+    version = _get_chrome_major_version()
+    logger.info("Detected Chrome major version: %s", version)
+    return uc.Chrome(options=_chrome_options(), version_main=version)
 
 
 def save_cookies(driver):

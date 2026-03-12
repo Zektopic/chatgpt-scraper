@@ -1,7 +1,8 @@
 fastapi
-uvicorn[standard]
+uvicorn
 selenium
 undetected-chromedriver
 python-telegram-bot>=20
 requests
 python-dotenv
+setuptools
