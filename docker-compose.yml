@@ -11,6 +11,20 @@ services:
       - session_data:/app/data
     environment:
       - SESSION_FILE_PATH=/app/data/session_data.json
+      - USER_PREFS_FILE=/app/data/user_prefs.json
+      - SELENIUM_REMOTE_URL=http://selenium:4444/wd/hub
+    depends_on:
+      - selenium
+    restart: unless-stopped
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+    environment:
+      - SE_VNC_PASSWORD=secret
+    shm_size: "2g"
     restart: unless-stopped
 
 volumes:

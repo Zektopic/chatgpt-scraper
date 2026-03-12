@@ -1,70 +1,80 @@
-# ChatGPT Scraper
+# Multi-Model AI Telegram Bot
 
-Telegram bot + FastAPI backend that interacts with ChatGPT via Selenium browser automation. Supports login persistence and full unicode/emoji character handling.
+A Telegram bot that supports multiple AI models: **Gemini**, **Claude**, **Qwen**, and **ChatGPT** (via Selenium scraper).
 
-## Features
+## Models
 
-- **Telegram Bot** — `/login`, `/chat <message>`, `/status` commands
-- **FastAPI API** — `POST /signin`, `POST /chat`, `GET /status` endpoints
-- **Selenium Scraper** — Uses undetected-chromedriver to avoid bot detection
-- **Session Persistence** — Cookies saved to disk, reused across restarts
-- **Unicode Support** — All characters (emoji, CJK, RTL, etc.) handled via JS injection
+| Model | Backend | API Key Env Var | Login Required |
+|-------|---------|-----------------|----------------|
+| Gemini (default) | Google Generative AI | `GEMINI_API_KEY` | No |
+| Claude | Anthropic API | `ANTHROPIC_API_KEY` | No |
+| Qwen | DashScope (OpenAI-compatible) | `QWEN_API_KEY` | No |
+| ChatGPT | Selenium scraper | N/A | Yes (`/login`) |
 
 ## Setup
 
-### Environment Variables
+### 1. Environment Variables
 
-Copy `.env.example` to `.env` and fill in:
+Copy `.env.example` to `.env` and fill in your keys:
 
-```
-TELEGRAM_BOT_TOKEN=your-bot-token
-SESSION_FILE_PATH=./session_data.json
-CHROME_BINARY_PATH=           # optional, leave empty for default
+```bash
+cp .env.example .env
 ```
 
-### Run Locally
+| Variable | Description |
+|----------|-------------|
+| `TELEGRAM_BOT_TOKEN` | Your Telegram bot token from @BotFather |
+| `GEMINI_API_KEY` | Google AI Studio API key |
+| `ANTHROPIC_API_KEY` | Anthropic API key |
+| `QWEN_API_KEY` | Alibaba DashScope API key |
+| `SESSION_FILE_PATH` | Path to ChatGPT session cookies (default: `./session_data.json`) |
+| `USER_PREFS_FILE` | Path to user model preferences (default: `./user_prefs.json`) |
+| `SELENIUM_REMOTE_URL` | Remote Selenium grid URL (default: `http://selenium:4444/wd/hub`) |
+
+### 2. Run with Docker
+
+```bash
+docker compose up -d
+```
+
+This starts:
+- The bot service
+- A Selenium Chrome container with noVNC
+
+### 3. Run Locally
 
 ```bash
 pip install -r requirements.txt
-
-# Start the API
-uvicorn main:app --host 0.0.0.0 --port 8000
-
-# Start the Telegram bot (separate terminal)
 python bot.py
 ```
 
-### Run with Docker
+## Bot Commands
 
-```bash
-docker compose up --build
-```
+| Command | Description |
+|---------|-------------|
+| `/start` | Show welcome message and available commands |
+| `/model` | Select AI model (Gemini, Claude, Qwen, ChatGPT) |
+| `/chat <message>` | Send a message to the selected model |
+| `/login` | Start ChatGPT login flow (only needed for ChatGPT) |
+| `/status` | Show current model and ChatGPT login status |
 
-This starts both the FastAPI server (port 8000) and the Telegram bot via supervisord. Session data is persisted in a Docker volume.
+## ChatGPT Login via noVNC
 
-## API Usage
+ChatGPT requires browser-based login since it has no public API.
 
-**Login:**
-```bash
-curl -X POST http://localhost:8000/signin
-```
+1. Start the Docker services: `docker compose up -d`
+2. Open **http://localhost:7900** in your browser (password: `secret`)
+3. Send `/login` to the bot in Telegram
+4. Watch the Chrome browser in noVNC and complete the login manually
+5. Once logged in, the bot saves session cookies for future use
 
-**Chat:**
-```bash
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Hello, ChatGPT!"}'
-```
+## File Structure
 
-**Status:**
-```bash
-curl http://localhost:8000/status
-```
-
-## Telegram Bot Usage
-
-1. Start a chat with your bot
-2. `/start` — See available commands
-3. `/login` — Trigger ChatGPT login (headless browser)
-4. `/chat What is the meaning of life?` — Send a message
-5. `/status` — Check if logged in
+| File | Purpose |
+|------|---------|
+| `bot.py` | Telegram bot with model selector and command routing |
+| `models.py` | API functions: `chat_gemini()`, `chat_claude()`, `chat_qwen()` |
+| `scraper.py` | ChatGPT Selenium scraper with remote WebDriver support |
+| `docker-compose.yml` | Bot + Selenium Chrome services |
+| `requirements.txt` | Python dependencies |
+| `.env.example` | Environment variable template |

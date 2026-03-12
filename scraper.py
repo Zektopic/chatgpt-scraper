@@ -3,7 +3,6 @@ import os
 import time
 import logging
 
-import undetected_chromedriver as uc
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -13,19 +12,23 @@ logger = logging.getLogger(__name__)
 CHATGPT_URL = "https://chat.openai.com"
 SESSION_FILE = os.getenv("SESSION_FILE_PATH", "./session_data.json")
 CHROME_BINARY = os.getenv("CHROME_BINARY_PATH", "")
+SELENIUM_REMOTE_URL = os.getenv("SELENIUM_REMOTE_URL", "")
 
 MAX_RETRIES = 3
 RETRY_DELAY = 5
 
 
 def _chrome_options():
-    options = uc.ChromeOptions()
-    options.add_argument("--headless=new")
+    from selenium.webdriver.chrome.options import Options
+
+    options = Options()
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--disable-gpu")
     options.add_argument("--window-size=1920,1080")
     options.add_argument("--lang=en-US")
+    if not SELENIUM_REMOTE_URL:
+        options.add_argument("--headless=new")
     if CHROME_BINARY:
         options.binary_location = CHROME_BINARY
     return options
@@ -37,7 +40,6 @@ def _get_chrome_major_version():
     for binary in ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]:
         try:
             out = subprocess.check_output([binary, "--version"], stderr=subprocess.DEVNULL).decode()
-            # e.g. "Google Chrome 142.0.7444.162"
             version_str = out.strip().split()[-1]
             return int(version_str.split(".")[0])
         except Exception:
@@ -46,9 +48,22 @@ def _get_chrome_major_version():
 
 
 def _create_driver():
-    version = _get_chrome_major_version()
-    logger.info("Detected Chrome major version: %s", version)
-    return uc.Chrome(options=_chrome_options(), version_main=version)
+    if SELENIUM_REMOTE_URL:
+        from selenium.webdriver import Remote
+
+        logger.info("Using remote WebDriver at %s", SELENIUM_REMOTE_URL)
+        return Remote(command_executor=SELENIUM_REMOTE_URL, options=_chrome_options())
+    else:
+        import undetected_chromedriver as uc
+
+        version = _get_chrome_major_version()
+        logger.info("Detected Chrome major version: %s", version)
+        local_options = uc.ChromeOptions()
+        for arg in _chrome_options().arguments:
+            local_options.add_argument(arg)
+        if CHROME_BINARY:
+            local_options.binary_location = CHROME_BINARY
+        return uc.Chrome(options=local_options, version_main=version)
 
 
 def save_cookies(driver):

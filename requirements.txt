@@ -6,3 +6,6 @@ python-telegram-bot>=20
 requests
 python-dotenv
 setuptools
+google-generativeai
+anthropic
+openai

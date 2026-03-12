@@ -1,4 +1,5 @@
 __pycache__/
 venv/
 session_data.json
+user_prefs.json
 .env
