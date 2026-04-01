@@ -1,0 +1,4 @@
+
+## 2025-03-05 - FastAPI Threadpool Overhead and Blocking I/O
+**Learning:** In FastAPI, declaring endpoints with `def` causes them to run in an external threadpool. This is meant to protect the main event loop from blocking I/O, but it adds measurable overhead. For endpoints that do purely non-blocking work (like simple CPU operations or in-memory dict accesses), defining them as `async def` is significantly faster as it runs directly on the event loop. Furthermore, for endpoints that mix fast memory operations with a single blocking I/O operation (like writing a file to disk), converting the endpoint to `async def` and pushing the blocking I/O to FastAPI's `BackgroundTasks` avoids blocking the response, dramatically reducing latency.
+**Action:** Always verify if a `def` endpoint in FastAPI actually needs to block. If not, change to `async def`. If it does, consider if the blocking work can be deferred to a background task to return responses faster.

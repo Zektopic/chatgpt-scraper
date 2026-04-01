@@ -1,6 +1,6 @@
 import json
 import os
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, BackgroundTasks
 
 app = FastAPI()
 
@@ -37,14 +37,18 @@ def save_session_store():
 load_session_store()
 
 @app.post("/signin")
-def signin():
+async def signin(background_tasks: BackgroundTasks):
     # Simulate a sign-in process and store user session info
     session_store['user_session'] = 'fake_session_token' # Replace with real sign-in automation
-    save_session_store() # Save the updated session store
+
+    # ⚡ Bolt: Offload blocking file I/O to background tasks to keep the event loop fast
+    background_tasks.add_task(save_session_store)
+
     return {"status": "success", "message": "User signed in successfully."}
 
 @app.post("/chat")
-def chat(query: str):
+async def chat(query: str):
+    # ⚡ Bolt: Use `async def` for non-blocking operations to avoid threadpool overhead
     # Check if user is signed in
     if 'user_session' not in session_store:
         raise HTTPException(status_code=401, detail="User not signed in.")
