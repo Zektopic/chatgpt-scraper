@@ -1,0 +1,4 @@
+## 2024-05-24 - Missing Input Bounds in /chat
+**Vulnerability:** The `/chat` endpoint accepts unbounded input length for `query`.
+**Learning:** This exposes the application to DoS attacks via extremely long inputs. FastAPI returns `application/json` by default, so it's already safe from XSS. Escaping HTML characters via `html.escape` at the API layer corrupts JSON data that could be valid characters to return.
+**Prevention:** Always bound input lengths using `Query(..., max_length=X)` or equivalent data validation techniques. Handle HTML escaping at the presentation layer (frontend), not the API layer.
