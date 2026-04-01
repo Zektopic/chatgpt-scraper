@@ -1,6 +1,6 @@
 import json
 import os
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 app = FastAPI()
 
@@ -44,7 +44,7 @@ def signin():
     return {"status": "success", "message": "User signed in successfully."}
 
 @app.post("/chat")
-def chat(query: str):
+def chat(query: str = Query(..., max_length=1000, description="The chat query")):
     # Check if user is signed in
     if 'user_session' not in session_store:
         raise HTTPException(status_code=401, detail="User not signed in.")
