@@ -44,11 +44,12 @@ def signin():
     return {"status": "success", "message": "User signed in successfully."}
 
 @app.post("/chat")
-def chat(query: str):
+async def chat(query: str):
     # Check if user is signed in
     if 'user_session' not in session_store:
         raise HTTPException(status_code=401, detail="User not signed in.")
 
     # Simulates sending a query to ChatGPT using the stored session
+    # ⚡ Bolt: using async def avoids threadpool overhead for this non-blocking endpoint
     response = f"Response for query '{query}'"  # Replace with actual automated backend interaction
     return {"query": query, "response": response}

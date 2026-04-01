@@ -1,0 +1,3 @@
+## 2024-03-14 - FastAPI Synchronous Endpoint Anti-Pattern
+**Learning:** In FastAPI, defining an endpoint with `def` instead of `async def` causes the framework to execute it in an external threadpool to prevent blocking the main event loop. If the endpoint does not perform any blocking I/O (e.g., just pure CPU-bound non-blocking logic or dictionary lookups), this threadpool execution creates unnecessary overhead and degrades response latency.
+**Action:** Always use `async def` for FastAPI endpoints that do not perform blocking I/O or that only use async I/O. Use `def` only when the endpoint must perform blocking synchronous I/O operations that cannot be easily awaited or offloaded via `asyncio.to_thread`.
