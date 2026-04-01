@@ -12,6 +12,8 @@ session_store = {}
 
 def load_session_store():
     global session_store
+    # Ensure the directory exists
+    os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
     if os.path.exists(SESSION_FILE):
         try:
             with open(SESSION_FILE, "r") as f:
@@ -25,8 +27,6 @@ def load_session_store():
 
 def save_session_store():
     try:
-        # Ensure the directory exists
-        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
         with open(SESSION_FILE, "w") as f:
             json.dump(session_store, f)
         print(f"Saved session store to {SESSION_FILE}")
