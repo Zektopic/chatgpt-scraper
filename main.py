@@ -7,6 +7,12 @@ app = FastAPI()
 # Define the path for the session persistence file
 SESSION_FILE = os.getenv("SESSION_FILE_PATH", "/app/session_data.json")
 
+# Ensure the directory exists once on startup
+try:
+    os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+except OSError as e:
+    print(f"Error creating directory for session file {SESSION_FILE}: {e}")
+
 # Global session store
 session_store = {}
 
@@ -25,8 +31,6 @@ def load_session_store():
 
 def save_session_store():
     try:
-        # Ensure the directory exists
-        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
         with open(SESSION_FILE, "w") as f:
             json.dump(session_store, f)
         print(f"Saved session store to {SESSION_FILE}")
