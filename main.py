@@ -44,7 +44,9 @@ def signin():
     return {"status": "success", "message": "User signed in successfully."}
 
 @app.post("/chat")
-def chat(query: str):
+async def chat(query: str):
+    # Performance Optimization: Used async def instead of def to avoid
+    # FastAPI dispatching to a threadpool, reducing response time for non-blocking I/O.
     # Check if user is signed in
     if 'user_session' not in session_store:
         raise HTTPException(status_code=401, detail="User not signed in.")
