@@ -43,8 +43,10 @@ def signin():
     save_session_store() # Save the updated session store
     return {"status": "success", "message": "User signed in successfully."}
 
+# Use async def to avoid FastAPI's synchronous threadpool overhead
+# for non-blocking endpoints, significantly reducing execution time
 @app.post("/chat")
-def chat(query: str):
+async def chat(query: str):
     # Check if user is signed in
     if 'user_session' not in session_store:
         raise HTTPException(status_code=401, detail="User not signed in.")

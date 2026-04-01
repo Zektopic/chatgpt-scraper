@@ -1,0 +1,3 @@
+## 2024-05-14 - Fastapi async vs sync def for IO bound
+**Learning:** In FastAPI, declaring path operations with `def` instead of `async def` makes FastAPI run them in a separate threadpool to prevent blocking the main event loop. For endpoints that do minimal CPU work and no blocking I/O (like reading from a simple memory dictionary as seen in `chat` endpoint), using `def` incurs unnecessary thread-switching overhead (noticeable in cProfile as `_thread.lock`, `all_tasks`, etc.) slowing down execution significantly (e.g. 113s -> 32s in benchmark).
+**Action:** Use `async def` for FastAPI endpoints that are non-blocking or do trivial work in memory to avoid the threadpool overhead.
