@@ -1,6 +1,6 @@
 import json
 import os
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, BackgroundTasks
 
 app = FastAPI()
 
@@ -23,10 +23,11 @@ def load_session_store():
     else:
         print(f"No session file found at {SESSION_FILE}. Starting with empty session store.")
 
+# Ensure the directory exists once on startup instead of every save
+os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+
 def save_session_store():
     try:
-        # Ensure the directory exists
-        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
         with open(SESSION_FILE, "w") as f:
             json.dump(session_store, f)
         print(f"Saved session store to {SESSION_FILE}")
@@ -37,10 +38,13 @@ def save_session_store():
 load_session_store()
 
 @app.post("/signin")
-def signin():
+def signin(background_tasks: BackgroundTasks):
     # Simulate a sign-in process and store user session info
     session_store['user_session'] = 'fake_session_token' # Replace with real sign-in automation
-    save_session_store() # Save the updated session store
+
+    # Run disk write in background to avoid blocking the HTTP response
+    background_tasks.add_task(save_session_store)
+
     return {"status": "success", "message": "User signed in successfully."}
 
 @app.post("/chat")
