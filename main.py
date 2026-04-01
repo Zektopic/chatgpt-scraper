@@ -10,23 +10,24 @@ SESSION_FILE = os.getenv("SESSION_FILE_PATH", "/app/session_data.json")
 # Global session store
 session_store = {}
 
+# Ensure the directory exists only once on startup
+os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+
 def load_session_store():
     global session_store
-    if os.path.exists(SESSION_FILE):
-        try:
-            with open(SESSION_FILE, "r") as f:
-                session_store = json.load(f)
-            print(f"Loaded session store from {SESSION_FILE}")
-        except json.JSONDecodeError:
-            print(f"Error decoding JSON from {SESSION_FILE}. Starting with empty session store.")
-            session_store = {}
-    else:
+    try:
+        with open(SESSION_FILE, "r") as f:
+            session_store = json.load(f)
+        print(f"Loaded session store from {SESSION_FILE}")
+    except FileNotFoundError:
         print(f"No session file found at {SESSION_FILE}. Starting with empty session store.")
+        session_store = {}
+    except json.JSONDecodeError:
+        print(f"Error decoding JSON from {SESSION_FILE}. Starting with empty session store.")
+        session_store = {}
 
 def save_session_store():
     try:
-        # Ensure the directory exists
-        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
         with open(SESSION_FILE, "w") as f:
             json.dump(session_store, f)
         print(f"Saved session store to {SESSION_FILE}")
