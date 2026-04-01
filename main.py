@@ -23,10 +23,16 @@ def load_session_store():
     else:
         print(f"No session file found at {SESSION_FILE}. Starting with empty session store.")
 
+# Only check once per run to avoid I/O bottlenecks in frequent saves.
+_SESSION_DIR_EXISTS = False
+
 def save_session_store():
+    global _SESSION_DIR_EXISTS
     try:
-        # Ensure the directory exists
-        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+        if not _SESSION_DIR_EXISTS:
+            os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+            _SESSION_DIR_EXISTS = True
+
         with open(SESSION_FILE, "w") as f:
             json.dump(session_store, f)
         print(f"Saved session store to {SESSION_FILE}")

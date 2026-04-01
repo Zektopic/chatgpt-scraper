@@ -1,0 +1,3 @@
+## 2024-03-25 - Safe File I/O Optimization
+**Learning:** Moving I/O operations directly to module global initialization can crash applications upon import if paths are improperly configured or directories are missing permissions, which makes it an unsafe micro-optimization in some contexts.
+**Action:** Instead of optimizing `os.makedirs` by moving it to the global scope (which might trigger FileNotFoundError on import), use a flag (e.g., `_SESSION_DIR_EXISTS`) so the check only runs safely upon the *first* execution of the save function. This preserves the performance win (skipping OS sys calls on subsequent saves) while keeping the module safe to import.
