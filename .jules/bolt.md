@@ -1,0 +1,3 @@
+## 2024-05-25 - FastAPI Threadpool Overhead for Non-blocking Endpoints
+**Learning:** In FastAPI, declaring an endpoint with `def` instead of `async def` causes the framework to run it in an external threadpool (using `anyio.to_thread.run_sync`) to prevent blocking the event loop. For endpoints that perform no blocking I/O (like simple in-memory state lookups), this thread context switching adds significant overhead and limits throughput.
+**Action:** Always use `async def` for FastAPI endpoints that do not perform synchronous blocking operations. Conversely, endpoints that perform synchronous file I/O or blocking network calls (e.g., standard Selenium) must remain `def` to avoid freezing the event loop.
