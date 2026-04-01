@@ -1,6 +1,6 @@
 import json
 import os
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 app = FastAPI()
 
@@ -26,7 +26,9 @@ def load_session_store():
 def save_session_store():
     try:
         # Ensure the directory exists
-        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+        session_dir = os.path.dirname(SESSION_FILE)
+        if session_dir:
+            os.makedirs(session_dir, exist_ok=True)
         with open(SESSION_FILE, "w") as f:
             json.dump(session_store, f)
         print(f"Saved session store to {SESSION_FILE}")
@@ -44,7 +46,7 @@ def signin():
     return {"status": "success", "message": "User signed in successfully."}
 
 @app.post("/chat")
-def chat(query: str):
+def chat(query: str = Query(..., min_length=1, max_length=2000, description="The query to send to ChatGPT")):
     # Check if user is signed in
     if 'user_session' not in session_store:
         raise HTTPException(status_code=401, detail="User not signed in.")
