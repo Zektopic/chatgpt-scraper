@@ -10,6 +10,9 @@ SESSION_FILE = os.getenv("SESSION_FILE_PATH", "/app/session_data.json")
 # Global session store
 session_store = {}
 
+# Flag to avoid redundant filesystem checks on every session save
+_session_dir_created = False
+
 def load_session_store():
     global session_store
     if os.path.exists(SESSION_FILE):
@@ -24,9 +27,15 @@ def load_session_store():
         print(f"No session file found at {SESSION_FILE}. Starting with empty session store.")
 
 def save_session_store():
+    global _session_dir_created
     try:
-        # Ensure the directory exists
-        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+        # Ensure the directory exists only once per application lifecycle
+        if not _session_dir_created:
+            dirname = os.path.dirname(SESSION_FILE)
+            if dirname:
+                os.makedirs(dirname, exist_ok=True)
+            _session_dir_created = True
+
         with open(SESSION_FILE, "w") as f:
             json.dump(session_store, f)
         print(f"Saved session store to {SESSION_FILE}")
