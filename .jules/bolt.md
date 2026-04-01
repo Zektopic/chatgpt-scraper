@@ -1,0 +1,3 @@
+## 2024-05-24 - Async/Sync performance in FastAPI
+**Learning:** Changing a FastAPI endpoint from `def` to `async def` does improve performance by ~30% when no blocking operations are involved, as it avoids threadpool dispatch overhead. However, if the endpoint *could* contain blocking I/O (like file system writes, synchronous database calls, or synchronous network requests), making it `async def` will block the main ASGI event loop, causing massive performance degradation for the whole app.
+**Action:** Never change `def` to `async def` for optimization unless you are 100% sure the entire call tree contains absolutely no blocking I/O, or until all blocking I/O is wrapped in `await` calls.
